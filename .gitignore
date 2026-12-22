@@ -18,3 +18,9 @@ local.properties
 debug.keystore
 *-debug.log
 DRAFT_firestore.rules
+
+# release signing material - never commit
+*.jks
+*.keystore
+!debug.keystore
+my-upload-key.jks
