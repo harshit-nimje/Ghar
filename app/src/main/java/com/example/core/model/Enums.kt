@@ -133,7 +133,7 @@ enum class InstrumentType(
   val description: String
 ) {
   SIP("Equity Index Fund (SIP)", 12.0, "Long-term market index compounding with monthly contributions."),
-  RD("Bank Recurring Deposit (RD)", 6.25, "Fixed interest rate with bank deposit safety."),
+  RD("Bank Recurring Deposit (RD)", 6.5, "Fixed interest rate with bank deposit safety."),
   PPF("Public Provident Fund (PPF)", 7.1, "Government-backed long-term tax-exempt compounding."),
   NONE("Liquid Savings Pot (Cash)", 3.5, "Liquid cash savings accessible anytime.");
 

@@ -15,6 +15,10 @@ import kotlinx.coroutines.flow.flow
  */
 object PapaOfflineAdvisor {
 
+  // Illustrative bank FD/RD rate: SBI 1-3 yr card rates, 15 Dec 2026. Re-check each quarter.
+  private const val FD_RD_RATE_PCT = 6.5
+  private const val RATES_AS_OF = "Dec 2026"
+
   fun streamReply(
     userQuery: String,
     snapshot: MaaHouseholdSnapshot
@@ -87,23 +91,23 @@ object PapaOfflineAdvisor {
     // 2. Inflation / purchasing power / RBI repo / macro question
     if (lower.contains("inflation") || lower.contains("repo") || lower.contains("purchasing power") || lower.contains("idle cash")) {
       val baseCash = mentionedAmount?.takeIf { it >= 1_000L } ?: 100_000L
-      val fdProj = HouseholdAnalyticsEngine.projectCompounding(baseCash, 0L, 6.25, yearsMatch)
+      val fdProj = HouseholdAnalyticsEngine.projectCompounding(baseCash, 0L, FD_RD_RATE_PCT, yearsMatch)
       val sipProj = HouseholdAnalyticsEngine.projectCompounding(baseCash, 0L, 12.0, yearsMatch)
       return if (plain) {
-        "$greeting everyday household inflation in India erodes idle savings-account cash (~3% interest). Over $yearsMatch years, ${CurrencyFormatter.formatRupees(baseCash)} grows to ~${CurrencyFormatter.formatRupees(fdProj.maturityValueRupees)} in a ~6.25% Bank FD (Dec 2026) (preserving value) versus ~${CurrencyFormatter.formatRupees(sipProj.maturityValueRupees)} in a assumed ~12% equity index fund for 5+ year goals (switch to Online mode for live RBI/CPI figures)."
+        "$greeting everyday household inflation in India erodes idle savings-account cash (~3% interest). Over $yearsMatch years, ${CurrencyFormatter.formatRupees(baseCash)} grows to ~${CurrencyFormatter.formatRupees(fdProj.maturityValueRupees)} in a ~$FD_RD_RATE_PCT% Bank FD ($RATES_AS_OF) (preserving value) versus ~${CurrencyFormatter.formatRupees(sipProj.maturityValueRupees)} in an assumed ~12% equity index fund for 5+ year goals (switch to Online mode for live RBI/CPI figures)."
       } else {
-        "$greeting ghar ki mehangai (education, healthcare, groceries) idle 3% savings account ke paise ko dheere-dheere kamzor karti hai. Over $yearsMatch years, ${CurrencyFormatter.formatRupees(baseCash)} reaches ~${CurrencyFormatter.formatRupees(fdProj.maturityValueRupees)} in a ~6.25% FD (Dec 2026) for near-term safety, or ~${CurrencyFormatter.formatRupees(sipProj.maturityValueRupees)} in a assumed ~12% index fund for 5+ year goals (tap Online above for live RBI/CPI rates)."
+        "$greeting ghar ki mehangai (education, healthcare, groceries) idle 3% savings account ke paise ko dheere-dheere kamzor karti hai. Over $yearsMatch years, ${CurrencyFormatter.formatRupees(baseCash)} reaches ~${CurrencyFormatter.formatRupees(fdProj.maturityValueRupees)} in a ~$FD_RD_RATE_PCT% FD ($RATES_AS_OF) for near-term safety, or ~${CurrencyFormatter.formatRupees(sipProj.maturityValueRupees)} in an assumed ~12% index fund for 5+ year goals (tap Online above for live RBI/CPI rates)."
       }
     }
 
     // 3. FD / RD / PPF / Debt safe rates comparison
     if (lower.contains("fd") || lower.contains("fixed deposit") || lower.contains("ppf") || lower.contains("rd") || lower.contains("safe")) {
       val monthly = mentionedAmount?.takeIf { it in 500L..100_000L } ?: monthlySave
-      val rdProj = HouseholdAnalyticsEngine.projectCompounding(0L, monthly, 6.25, yearsMatch)
+      val rdProj = HouseholdAnalyticsEngine.projectCompounding(0L, monthly, FD_RD_RATE_PCT, yearsMatch)
       return if (plain) {
-        "$greeting for capital safety, bank 1–3 yr FDs/RDs are taxed at your income slab, while PPF offers tax-free (EEE) compounding with a 15-year lock-in. Investing ${CurrencyFormatter.formatRupees(monthly)}/month at an illustrative 6.25% RD (Dec 2026) builds ~${CurrencyFormatter.formatRupees(rdProj.maturityValueRupees)} in $yearsMatch years (principal ${CurrencyFormatter.formatRupees(rdProj.totalPrincipalRupees)}); switch to Online mode to check today's exact bank FD & PPF rates."
+        "$greeting for capital safety, bank 1–3 yr FDs/RDs are taxed at your income slab, while PPF offers tax-free (EEE) compounding with a 15-year lock-in. Investing ${CurrencyFormatter.formatRupees(monthly)}/month at an illustrative $FD_RD_RATE_PCT% RD ($RATES_AS_OF) builds ~${CurrencyFormatter.formatRupees(rdProj.maturityValueRupees)} in $yearsMatch years (principal ${CurrencyFormatter.formatRupees(rdProj.totalPrincipalRupees)}); switch to Online mode to check today's exact bank FD & PPF rates."
       } else {
-        "$greeting for steady safety, bank 1–3 yr FDs/RDs are taxable at your slab, whereas PPF compounds tax-free over 15 years. Putting ${CurrencyFormatter.formatRupees(monthly)}/month into an illustrative 6.25% RD (Dec 2026) builds ~${CurrencyFormatter.formatRupees(rdProj.maturityValueRupees)} in $yearsMatch years—keep 1–3 year Gullak goals in FD/RD, long-term safe debt in PPF, and tap Online above for live bank rates."
+        "$greeting for steady safety, bank 1–3 yr FDs/RDs are taxable at your slab, whereas PPF compounds tax-free over 15 years. Putting ${CurrencyFormatter.formatRupees(monthly)}/month into an illustrative $FD_RD_RATE_PCT% RD ($RATES_AS_OF) builds ~${CurrencyFormatter.formatRupees(rdProj.maturityValueRupees)} in $yearsMatch years—keep 1–3 year Gullak goals in FD/RD, long-term safe debt in PPF, and tap Online above for live bank rates."
       }
     }
 
@@ -137,14 +141,14 @@ object PapaOfflineAdvisor {
     val rdProj = HouseholdAnalyticsEngine.projectCompounding(
       initialRupees = snapshot.goal.currentAmountRupees,
       monthlyContributionRupees = monthly,
-      annualReturnPercent = 6.25,
+      annualReturnPercent = FD_RD_RATE_PCT,
       years = yearsMatch
     )
 
     return if (plain) {
-      "$greeting with ${CurrencyFormatter.formatRupees(snapshot.profile.monthlyIncomeRupees)} income and ${CurrencyFormatter.formatRupees(fixedBills)} fixed bills, aim first for a 3–6 month emergency buffer (${CurrencyFormatter.formatRupees(threeMonthEmergency)}–${CurrencyFormatter.formatRupees(sixMonthEmergency)}). Investing ${CurrencyFormatter.formatRupees(monthly)}/month on top of your ${CurrencyFormatter.formatRupees(snapshot.goal.currentAmountRupees)} in '${snapshot.goal.name}' grows to ~${CurrencyFormatter.formatRupees(sipProj.maturityValueRupees)} in $yearsMatch years at an assumed (not guaranteed) ~12% Index SIP (gain ${CurrencyFormatter.formatRupees(sipProj.wealthGainRupees)}) vs ~${CurrencyFormatter.formatRupees(rdProj.maturityValueRupees)} at ~6.25% RD."
+      "$greeting with ${CurrencyFormatter.formatRupees(snapshot.profile.monthlyIncomeRupees)} income and ${CurrencyFormatter.formatRupees(fixedBills)} fixed bills, aim first for a 3–6 month emergency buffer (${CurrencyFormatter.formatRupees(threeMonthEmergency)}–${CurrencyFormatter.formatRupees(sixMonthEmergency)}). Investing ${CurrencyFormatter.formatRupees(monthly)}/month on top of your ${CurrencyFormatter.formatRupees(snapshot.goal.currentAmountRupees)} in '${snapshot.goal.name}' grows to ~${CurrencyFormatter.formatRupees(sipProj.maturityValueRupees)} in $yearsMatch years at an assumed (not guaranteed) ~12% Index SIP (gain ${CurrencyFormatter.formatRupees(sipProj.wealthGainRupees)}) vs ~${CurrencyFormatter.formatRupees(rdProj.maturityValueRupees)} at ~$FD_RD_RATE_PCT% RD."
     } else {
-      "$greeting on ${CurrencyFormatter.formatRupees(snapshot.profile.monthlyIncomeRupees)} income and ${CurrencyFormatter.formatRupees(fixedBills)} fixed bills, secure a 3–6 month emergency cushion (${CurrencyFormatter.formatRupees(threeMonthEmergency)}–${CurrencyFormatter.formatRupees(sixMonthEmergency)}) first. Investing ${CurrencyFormatter.formatRupees(monthly)}/month alongside the ${CurrencyFormatter.formatRupees(snapshot.goal.currentAmountRupees)} already in '${snapshot.goal.name}' builds ~${CurrencyFormatter.formatRupees(sipProj.maturityValueRupees)} in $yearsMatch years via an assumed (not guaranteed) ~12% Index SIP (gain ${CurrencyFormatter.formatRupees(sipProj.wealthGainRupees)}), compared to ~${CurrencyFormatter.formatRupees(rdProj.maturityValueRupees)} in a ~6.25% RD."
+      "$greeting on ${CurrencyFormatter.formatRupees(snapshot.profile.monthlyIncomeRupees)} income and ${CurrencyFormatter.formatRupees(fixedBills)} fixed bills, secure a 3–6 month emergency cushion (${CurrencyFormatter.formatRupees(threeMonthEmergency)}–${CurrencyFormatter.formatRupees(sixMonthEmergency)}) first. Investing ${CurrencyFormatter.formatRupees(monthly)}/month alongside the ${CurrencyFormatter.formatRupees(snapshot.goal.currentAmountRupees)} already in '${snapshot.goal.name}' builds ~${CurrencyFormatter.formatRupees(sipProj.maturityValueRupees)} in $yearsMatch years via an assumed (not guaranteed) ~12% Index SIP (gain ${CurrencyFormatter.formatRupees(sipProj.wealthGainRupees)}), compared to ~${CurrencyFormatter.formatRupees(rdProj.maturityValueRupees)} in a ~$FD_RD_RATE_PCT% RD."
     }
   }
 }

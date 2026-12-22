@@ -229,7 +229,7 @@ fun PapaGuidanceDialog(
         GuidanceTopic("inflation_impact", "Inflation check", "How does current inflation in India affect idle cash in my bank account?"),
         GuidanceTopic("emergency_fund", "Emergency buffer", "How large should my emergency fund be before I invest in equity?"),
         GuidanceTopic("gold_hedge", "Gold / ETFs?", "How much of my savings should go into gold or Gold ETFs right now?"),
-        GuidanceTopic("tax_basics", "Tax saving", "How should I think about Section 80C vs the New Tax Regime?")
+        GuidanceTopic("tax_basics", "Tax saving", "How should I think about Section 123 (old 80C) vs the New Tax Regime?")
       )
     } else {
       listOf(
@@ -238,7 +238,7 @@ fun PapaGuidanceDialog(
         GuidanceTopic("inflation_impact", "Inflation impact", "Papa, how does ~6% household inflation affect idle bank savings over 5 years?"),
         GuidanceTopic("emergency_fund", "Emergency cushion", "Papa, how big should my emergency buffer be before starting equity SIPs?"),
         GuidanceTopic("gold_hedge", "Gold / ETFs?", "Papa, how much should I allocate to gold or Gold ETFs alongside my Gullak?"),
-        GuidanceTopic("tax_basics", "80C vs New Tax", "Papa, explain 80C tax-saving vs New Tax Regime in simple practical terms.")
+        GuidanceTopic("tax_basics", "123 vs New Tax", "Papa, explain Section 123 (old 80C) tax-saving vs New Tax Regime in simple practical terms.")
       )
     }
   }
