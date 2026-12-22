@@ -237,7 +237,7 @@ fun PapaGuidanceDialog(
         GuidanceTopic("fd_vs_sip", "Live FD vs SIP", "Papa, what are current Indian bank FD & PPF rates vs a Nifty 50 Index SIP?"),
         GuidanceTopic("inflation_impact", "Inflation impact", "Papa, how does ~6% household inflation affect idle bank savings over 5 years?"),
         GuidanceTopic("emergency_fund", "Emergency cushion", "Papa, how big should my emergency buffer be before starting equity SIPs?"),
-        GuidanceTopic("gold_hedge", "Gold / SGBs?", "Papa, how much should I allocate to gold or Gold ETFs alongside my Gullak?"),
+        GuidanceTopic("gold_hedge", "Gold / ETFs?", "Papa, how much should I allocate to gold or Gold ETFs alongside my Gullak?"),
         GuidanceTopic("tax_basics", "80C vs New Tax", "Papa, explain 80C tax-saving vs New Tax Regime in simple practical terms.")
       )
     }

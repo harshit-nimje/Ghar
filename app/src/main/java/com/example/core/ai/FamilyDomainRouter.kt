@@ -23,7 +23,7 @@ object FamilyDomainRouter {
   )
 
   private val LIVE_MARKET_DATA_REGEX = Regex(
-    "\\b(gold|silver|sona|chandi|bullion|mcx|ibja|sgb|sensex|nifty|bank\\s*nifty|stock\\s*price|share\\s*price|nav|repo\\s*rate|rbi|cpi|inflation\\s*rate|fd\\s*rates?|fixed\\s*deposit\\s*rates?|ppf\\s*rate|ssy\\s*rate|scss\\s*rate|interest\\s*rates?|tax\\s*slabs?|usd|dollar\\s*rate|exchange\\s*rate|bitcoin|crypto)\\b|\\b(price|rate|bhav|value|level|yield)\\s+(today|now|right\\s*now|current|currently|live|latest|in\\s+india)\\b|\\b(today'?s|current|latest|live)\\s+(price|rate|rates|bhav|value|yield|inflation|index)\\b",
+    "\\b(gold|silver|sona|chandi|bullion|mcx|ibja|sgb|sensex|nifty|bank\\s*nifty|stock\\s*price|share\\s*price|nav|repo\\s*rate|rbi|cpi|inflation\\s*rate|fd\\s*rates?|fixed\\s*deposit\\s*rates?|ppf\\s*rate|ssy\\s*rate|scss\\s*rate|interest\\s*rates?|tax\\s*slabs?|tax\\s*regime|income\\s*tax|80c|section\\s*123|capital\\s*gains?|usd|dollar\\s*rate|exchange\\s*rate|bitcoin|crypto)\\b|\\b(price|rate|bhav|value|level|yield)\\s+(today|now|right\\s*now|current|currently|live|latest|in\\s+india)\\b|\\b(today'?s|current|latest|live)\\s+(price|rate|rates|bhav|value|yield|inflation|index)\\b",
     RegexOption.IGNORE_CASE
   )
 

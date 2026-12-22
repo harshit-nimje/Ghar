@@ -285,7 +285,8 @@ class PapaChatViewModel(
         plainEnglish = snapshot.plainEnglish,
         requiresLiveMarketData = requiresLiveMarketData
       )
-      if (cloudResult != null) {
+      // A live rate with no search sources is model memory, i.e. possibly stale. Never show it.
+      if (cloudResult != null && (!requiresLiveMarketData || cloudResult.second.isNotEmpty())) {
         val (replyText, sources) = cloudResult
         runCatching {
           chatRepository.appendMessage(ChatSender.PAPA, replyText, sources)
@@ -340,7 +341,8 @@ class PapaChatViewModel(
           model = firstModel,
           contents = conversationContents,
           streamingBadge = statusLabel,
-          timeoutMs = 55_000L
+          timeoutMs = 55_000L,
+          requireSources = requiresLiveMarketData
         )
         if (streamedText.isNotBlank()) {
           return (streamedText to sources) to null
@@ -368,7 +370,8 @@ class PapaChatViewModel(
         model = secondModel,
         contents = conversationContents,
         streamingBadge = statusLabel,
-        timeoutMs = 45_000L
+        timeoutMs = 45_000L,
+        requireSources = requiresLiveMarketData
       )
       if (secondText.isNotBlank()) {
         return (secondText to secondSources) to null
@@ -405,7 +408,8 @@ class PapaChatViewModel(
     model: GenerativeModel,
     contents: List<Content>,
     streamingBadge: String,
-    timeoutMs: Long
+    timeoutMs: Long,
+    requireSources: Boolean
   ): Pair<String, List<GroundingSourceChip>> {
     val accumulated = StringBuilder()
     val collectedByUri = LinkedHashMap<String, GroundingSourceChip>()
@@ -426,7 +430,9 @@ class PapaChatViewModel(
             accumulated.append(piece)
           }
           val nowNs = System.nanoTime()
-          if (addedChip || lastEmitNs == 0L || (nowNs - lastEmitNs) >= 32_000_000L) {
+          if ((!requireSources || collectedByUri.isNotEmpty()) &&
+            (addedChip || lastEmitNs == 0L || (nowNs - lastEmitNs) >= 32_000_000L)
+          ) {
             lastEmitNs = nowNs
             _uiState.value = PapaChatUiState.Streaming(
               partialText = accumulated.toString(),
@@ -440,7 +446,7 @@ class PapaChatViewModel(
 
     val finalText = accumulated.toString().trim()
     val finalChips = collectedByUri.values.toList()
-    if (finalText.isNotEmpty()) {
+    if (finalText.isNotEmpty() && (!requireSources || finalChips.isNotEmpty())) {
       _uiState.value = PapaChatUiState.Streaming(
         partialText = finalText,
         engineBadge = streamingBadge,

@@ -27,6 +27,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
+import kotlin.math.abs
+import kotlinx.coroutines.delay
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.AppContainer
@@ -83,9 +85,13 @@ fun HouseScreen(
     }
   }
 
-  // Keep beyondViewportPageCount = 0 so cold start and normal state updates compose ONLY the
-  // active room (and incoming neighbor during an active swipe), avoiding 5x synchronous main-thread
-  // room compositions and 5x fan-out recompositions on every ledger/preference update.
+  // Cold start composes only the active room. Neighbours are pre-composed once startup settles,
+  // so a swipe doesn't have to build a whole screen mid-gesture.
+  var preloadPages by remember { mutableIntStateOf(0) }
+  LaunchedEffect(Unit) {
+    delay(700)
+    preloadPages = 1
+  }
   val currentPage by remember { derivedStateOf { pagerState.currentPage.coerceIn(0, rooms.lastIndex) } }
   val currentRoom = rooms[currentPage]
   val undoController = rememberGharUndoController()
@@ -235,7 +241,7 @@ fun HouseScreen(
       ) {
         HorizontalPager(
           state = pagerState,
-          beyondViewportPageCount = 0,
+          beyondViewportPageCount = preloadPages,
           key = { page -> rooms[page].name },
           modifier = Modifier.fillMaxSize()
         ) { page ->
@@ -250,7 +256,15 @@ fun HouseScreen(
                 translationY = (1f - p) * 10.dp.toPx()
               }
           } else {
-            Modifier.fillMaxSize()
+            // Depth effect while swiping. Read inside graphicsLayer, so no recomposition per frame.
+            Modifier
+              .fillMaxSize()
+              .graphicsLayer {
+                val offset = abs((pagerState.currentPage - page) + pagerState.currentPageOffsetFraction)
+                  .coerceIn(0f, 1f)
+                scaleX = 1f - 0.05f * offset
+                scaleY = 1f - 0.05f * offset
+              }
           }
 
           when (room) {

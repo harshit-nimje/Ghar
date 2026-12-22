@@ -78,32 +78,32 @@ object PapaOfflineAdvisor {
         years = yearsMatch
       )
       return if (plain) {
-        "$greeting for ${CurrencyFormatter.formatRupees(mentionedAmount)}, build safety before chasing returns: your 3-month emergency target is ${CurrencyFormatter.formatRupees(threeMonthEmergency)} (currently ${CurrencyFormatter.formatRupees(totalGullakSaved)} saved across pots). A balanced split is 40% (${CurrencyFormatter.formatRupees(emergencyPart)}) in a liquid FD, 40% (${CurrencyFormatter.formatRupees(indexPart)}) staggered into a low-cost Nifty 50 index fund (~12% long-term, growing to ~${CurrencyFormatter.formatRupees(fiveYr.maturityValueRupees)} in $yearsMatch yrs), and 20% (${CurrencyFormatter.formatRupees(goalPart)}) toward '${snapshot.goal.name}'."
+        "$greeting for ${CurrencyFormatter.formatRupees(mentionedAmount)}, build safety before chasing returns: your 3-month emergency target is ${CurrencyFormatter.formatRupees(threeMonthEmergency)} (currently ${CurrencyFormatter.formatRupees(totalGullakSaved)} saved across pots). A balanced split is 40% (${CurrencyFormatter.formatRupees(emergencyPart)}) in a liquid FD, 40% (${CurrencyFormatter.formatRupees(indexPart)}) staggered into a low-cost Nifty 50 index fund (assumed ~12%, not guaranteed, growing to ~${CurrencyFormatter.formatRupees(fiveYr.maturityValueRupees)} in $yearsMatch yrs), and 20% (${CurrencyFormatter.formatRupees(goalPart)}) toward '${snapshot.goal.name}'."
       } else {
-        "$greeting for ${CurrencyFormatter.formatRupees(mentionedAmount)}, rule number one is safety before speed: your 3-month household cushion is ${CurrencyFormatter.formatRupees(threeMonthEmergency)} (${CurrencyFormatter.formatRupees(totalGullakSaved)} currently in your Gullaks). Put 40% (${CurrencyFormatter.formatRupees(emergencyPart)}) in a sweep-in FD, stagger 40% (${CurrencyFormatter.formatRupees(indexPart)}) into a low-cost Nifty 50 index fund (~12% historical CAGR, ~${CurrencyFormatter.formatRupees(fiveYr.maturityValueRupees)} in $yearsMatch yrs), and drop 20% (${CurrencyFormatter.formatRupees(goalPart)}) into '${snapshot.goal.name}'."
+        "$greeting for ${CurrencyFormatter.formatRupees(mentionedAmount)}, rule number one is safety before speed: your 3-month household cushion is ${CurrencyFormatter.formatRupees(threeMonthEmergency)} (${CurrencyFormatter.formatRupees(totalGullakSaved)} currently in your Gullaks). Put 40% (${CurrencyFormatter.formatRupees(emergencyPart)}) in a sweep-in FD, stagger 40% (${CurrencyFormatter.formatRupees(indexPart)}) into a low-cost Nifty 50 index fund (assumed ~12%, not guaranteed, ~${CurrencyFormatter.formatRupees(fiveYr.maturityValueRupees)} in $yearsMatch yrs), and drop 20% (${CurrencyFormatter.formatRupees(goalPart)}) into '${snapshot.goal.name}'."
       }
     }
 
     // 2. Inflation / purchasing power / RBI repo / macro question
     if (lower.contains("inflation") || lower.contains("repo") || lower.contains("purchasing power") || lower.contains("idle cash")) {
       val baseCash = mentionedAmount?.takeIf { it >= 1_000L } ?: 100_000L
-      val fdProj = HouseholdAnalyticsEngine.projectCompounding(baseCash, 0L, 7.0, yearsMatch)
+      val fdProj = HouseholdAnalyticsEngine.projectCompounding(baseCash, 0L, 6.25, yearsMatch)
       val sipProj = HouseholdAnalyticsEngine.projectCompounding(baseCash, 0L, 12.0, yearsMatch)
       return if (plain) {
-        "$greeting everyday household inflation in India erodes idle savings-account cash (~3% interest). Over $yearsMatch years, ${CurrencyFormatter.formatRupees(baseCash)} grows to ~${CurrencyFormatter.formatRupees(fdProj.maturityValueRupees)} in a ~7% Bank FD (preserving value) versus ~${CurrencyFormatter.formatRupees(sipProj.maturityValueRupees)} in a ~12% equity index fund for 5+ year goals (switch to Online mode for live RBI/CPI figures)."
+        "$greeting everyday household inflation in India erodes idle savings-account cash (~3% interest). Over $yearsMatch years, ${CurrencyFormatter.formatRupees(baseCash)} grows to ~${CurrencyFormatter.formatRupees(fdProj.maturityValueRupees)} in a ~6.25% Bank FD (Dec 2026) (preserving value) versus ~${CurrencyFormatter.formatRupees(sipProj.maturityValueRupees)} in a assumed ~12% equity index fund for 5+ year goals (switch to Online mode for live RBI/CPI figures)."
       } else {
-        "$greeting ghar ki mehangai (education, healthcare, groceries) idle 3% savings account ke paise ko dheere-dheere kamzor karti hai. Over $yearsMatch years, ${CurrencyFormatter.formatRupees(baseCash)} reaches ~${CurrencyFormatter.formatRupees(fdProj.maturityValueRupees)} in a ~7% FD for near-term safety, or ~${CurrencyFormatter.formatRupees(sipProj.maturityValueRupees)} in a ~12% index fund for 5+ year goals (tap Online above for live RBI/CPI rates)."
+        "$greeting ghar ki mehangai (education, healthcare, groceries) idle 3% savings account ke paise ko dheere-dheere kamzor karti hai. Over $yearsMatch years, ${CurrencyFormatter.formatRupees(baseCash)} reaches ~${CurrencyFormatter.formatRupees(fdProj.maturityValueRupees)} in a ~6.25% FD (Dec 2026) for near-term safety, or ~${CurrencyFormatter.formatRupees(sipProj.maturityValueRupees)} in a assumed ~12% index fund for 5+ year goals (tap Online above for live RBI/CPI rates)."
       }
     }
 
     // 3. FD / RD / PPF / Debt safe rates comparison
     if (lower.contains("fd") || lower.contains("fixed deposit") || lower.contains("ppf") || lower.contains("rd") || lower.contains("safe")) {
       val monthly = mentionedAmount?.takeIf { it in 500L..100_000L } ?: monthlySave
-      val rdProj = HouseholdAnalyticsEngine.projectCompounding(0L, monthly, 6.8, yearsMatch)
+      val rdProj = HouseholdAnalyticsEngine.projectCompounding(0L, monthly, 6.25, yearsMatch)
       return if (plain) {
-        "$greeting for capital safety, bank 1–3 yr FDs/RDs are taxed at your income slab, while PPF offers tax-free (EEE) compounding with a 15-year lock-in. Investing ${CurrencyFormatter.formatRupees(monthly)}/month at an illustrative 6.8% RD builds ~${CurrencyFormatter.formatRupees(rdProj.maturityValueRupees)} in $yearsMatch years (principal ${CurrencyFormatter.formatRupees(rdProj.totalPrincipalRupees)}); switch to Online mode to check today's exact bank FD & PPF rates."
+        "$greeting for capital safety, bank 1–3 yr FDs/RDs are taxed at your income slab, while PPF offers tax-free (EEE) compounding with a 15-year lock-in. Investing ${CurrencyFormatter.formatRupees(monthly)}/month at an illustrative 6.25% RD (Dec 2026) builds ~${CurrencyFormatter.formatRupees(rdProj.maturityValueRupees)} in $yearsMatch years (principal ${CurrencyFormatter.formatRupees(rdProj.totalPrincipalRupees)}); switch to Online mode to check today's exact bank FD & PPF rates."
       } else {
-        "$greeting for steady safety, bank 1–3 yr FDs/RDs are taxable at your slab, whereas PPF compounds tax-free over 15 years. Putting ${CurrencyFormatter.formatRupees(monthly)}/month into an illustrative 6.8% RD builds ~${CurrencyFormatter.formatRupees(rdProj.maturityValueRupees)} in $yearsMatch years—keep 1–3 year Gullak goals in FD/RD, long-term safe debt in PPF, and tap Online above for live bank rates."
+        "$greeting for steady safety, bank 1–3 yr FDs/RDs are taxable at your slab, whereas PPF compounds tax-free over 15 years. Putting ${CurrencyFormatter.formatRupees(monthly)}/month into an illustrative 6.25% RD (Dec 2026) builds ~${CurrencyFormatter.formatRupees(rdProj.maturityValueRupees)} in $yearsMatch years—keep 1–3 year Gullak goals in FD/RD, long-term safe debt in PPF, and tap Online above for live bank rates."
       }
     }
 
@@ -120,9 +120,9 @@ object PapaOfflineAdvisor {
     // 5. Tax / 80C / ELSS
     if (lower.contains("tax") || lower.contains("80c") || lower.contains("elss")) {
       return if (plain) {
-        "$greeting first compare Old vs New Tax Regime—Section 80C's ₹1,50,000 deduction applies only under the Old Regime (via EPF, PPF, or 3-year lock-in ELSS funds). Never buy low-yield insurance-cum-investment policies (~4%–5% IRR) just to save tax; pair term life insurance with pure PPF or low-cost index/ELSS funds."
+        "$greeting first compare Old vs New Tax Regime—the ₹1,50,000 deduction under Section 123 (old 80C) applies only under the Old Regime (via EPF, PPF, or 3-year lock-in ELSS funds). Never buy low-yield insurance-cum-investment policies (~4%–5% IRR) just to save tax; pair term life insurance with pure PPF or low-cost index/ELSS funds."
       } else {
-        "$greeting before locking money for tax, check whether Old or New Tax Regime suits your salary—80C (up to ₹1.5 lakh via EPF, PPF, or 3-yr ELSS) helps only in the Old Regime. Never mix insurance with investment in 5%-return endowment policies; keep pure term cover separate and let your SIP/PPF compound cleanly."
+        "$greeting before locking money for tax, check whether Old or New Tax Regime suits your salary—Section 123, old 80C (up to ₹1.5 lakh via EPF, PPF, or 3-yr ELSS) helps only in the Old Regime. Never mix insurance with investment in 5%-return endowment policies; keep pure term cover separate and let your SIP/PPF compound cleanly."
       }
     }
 
@@ -137,14 +137,14 @@ object PapaOfflineAdvisor {
     val rdProj = HouseholdAnalyticsEngine.projectCompounding(
       initialRupees = snapshot.goal.currentAmountRupees,
       monthlyContributionRupees = monthly,
-      annualReturnPercent = 7.0,
+      annualReturnPercent = 6.25,
       years = yearsMatch
     )
 
     return if (plain) {
-      "$greeting with ${CurrencyFormatter.formatRupees(snapshot.profile.monthlyIncomeRupees)} income and ${CurrencyFormatter.formatRupees(fixedBills)} fixed bills, aim first for a 3–6 month emergency buffer (${CurrencyFormatter.formatRupees(threeMonthEmergency)}–${CurrencyFormatter.formatRupees(sixMonthEmergency)}). Investing ${CurrencyFormatter.formatRupees(monthly)}/month on top of your ${CurrencyFormatter.formatRupees(snapshot.goal.currentAmountRupees)} in '${snapshot.goal.name}' grows to ~${CurrencyFormatter.formatRupees(sipProj.maturityValueRupees)} in $yearsMatch years at ~12% Index SIP (gain ${CurrencyFormatter.formatRupees(sipProj.wealthGainRupees)}) vs ~${CurrencyFormatter.formatRupees(rdProj.maturityValueRupees)} at ~7% RD."
+      "$greeting with ${CurrencyFormatter.formatRupees(snapshot.profile.monthlyIncomeRupees)} income and ${CurrencyFormatter.formatRupees(fixedBills)} fixed bills, aim first for a 3–6 month emergency buffer (${CurrencyFormatter.formatRupees(threeMonthEmergency)}–${CurrencyFormatter.formatRupees(sixMonthEmergency)}). Investing ${CurrencyFormatter.formatRupees(monthly)}/month on top of your ${CurrencyFormatter.formatRupees(snapshot.goal.currentAmountRupees)} in '${snapshot.goal.name}' grows to ~${CurrencyFormatter.formatRupees(sipProj.maturityValueRupees)} in $yearsMatch years at an assumed (not guaranteed) ~12% Index SIP (gain ${CurrencyFormatter.formatRupees(sipProj.wealthGainRupees)}) vs ~${CurrencyFormatter.formatRupees(rdProj.maturityValueRupees)} at ~6.25% RD."
     } else {
-      "$greeting on ${CurrencyFormatter.formatRupees(snapshot.profile.monthlyIncomeRupees)} income and ${CurrencyFormatter.formatRupees(fixedBills)} fixed bills, secure a 3–6 month emergency cushion (${CurrencyFormatter.formatRupees(threeMonthEmergency)}–${CurrencyFormatter.formatRupees(sixMonthEmergency)}) first. Investing ${CurrencyFormatter.formatRupees(monthly)}/month alongside the ${CurrencyFormatter.formatRupees(snapshot.goal.currentAmountRupees)} already in '${snapshot.goal.name}' builds ~${CurrencyFormatter.formatRupees(sipProj.maturityValueRupees)} in $yearsMatch years via a ~12% Index SIP (gain ${CurrencyFormatter.formatRupees(sipProj.wealthGainRupees)}), compared to ~${CurrencyFormatter.formatRupees(rdProj.maturityValueRupees)} in a ~7% RD."
+      "$greeting on ${CurrencyFormatter.formatRupees(snapshot.profile.monthlyIncomeRupees)} income and ${CurrencyFormatter.formatRupees(fixedBills)} fixed bills, secure a 3–6 month emergency cushion (${CurrencyFormatter.formatRupees(threeMonthEmergency)}–${CurrencyFormatter.formatRupees(sixMonthEmergency)}) first. Investing ${CurrencyFormatter.formatRupees(monthly)}/month alongside the ${CurrencyFormatter.formatRupees(snapshot.goal.currentAmountRupees)} already in '${snapshot.goal.name}' builds ~${CurrencyFormatter.formatRupees(sipProj.maturityValueRupees)} in $yearsMatch years via an assumed (not guaranteed) ~12% Index SIP (gain ${CurrencyFormatter.formatRupees(sipProj.wealthGainRupees)}), compared to ~${CurrencyFormatter.formatRupees(rdProj.maturityValueRupees)} in a ~6.25% RD."
     }
   }
 }
